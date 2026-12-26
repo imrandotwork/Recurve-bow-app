@@ -1,0 +1,6 @@
+{
+  "name": "Recurve Scorebook",
+  "description": "Archery competition scorebook with interactive target face, live standings, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

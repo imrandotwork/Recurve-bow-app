@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "Competition": {
+      "title": "Competition",
+      "description": "A recurve archery competition with archers, arrow scores per end, plotted target coordinates, and live/final status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the parent /users/{userId} path."
+        },
+        "name": {
+          "type": "string",
+          "description": "Competition title (1 to 100 chars)."
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO date string YYYY-MM-DD (1 to 20 chars)."
+        },
+        "dist": {
+          "type": "integer",
+          "description": "Shooting distance in meters (e.g. 25, 30, or 70)."
+        },
+        "ends": {
+          "type": "integer",
+          "description": "Number of ends (1 to 36)."
+        },
+        "apE": {
+          "type": "integer",
+          "description": "Arrows per end (3 or 6)."
+        },
+        "archers": {
+          "type": "array",
+          "description": "List of up to 10 archer objects { name: string, cat: 'M' | 'F' }."
+        },
+        "scoresMap": {
+          "type": "object",
+          "description": "Nested map keyed by archer index ('0'..'9') -> end index ('0'..'35') -> array of arrow score strings ('X','10'..'1','M')."
+        },
+        "ptsMap": {
+          "type": "object",
+          "description": "Nested map keyed by archer index ('0'..'9') -> end index ('0'..'35') -> array of plotted arrow coordinate objects { x: number, y: number, k: string }."
+        },
+        "activeEnd": {
+          "type": "integer",
+          "description": "Current 0-based end index being scored."
+        },
+        "activeArcher": {
+          "type": "integer",
+          "description": "Current 0-based archer index being scored."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "finished"],
+          "description": "Lifecycle status of the competition. Once finished, updates are locked."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "date",
+        "dist",
+        "ends",
+        "apE",
+        "archers",
+        "scoresMap",
+        "ptsMap",
+        "activeEnd",
+        "activeArcher",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/competitions/{competitionId}": {
+      "schema": { "$ref": "#/entities/Competition" },
+      "description": "User-isolated recurve archery competitions (both active unfinished and finished history entries)."
+    }
+  }
+}

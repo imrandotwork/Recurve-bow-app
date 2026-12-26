@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recurve Scorebook</title>
+<style>
+:root{--bg:#eef1ec;--sf:#fff;--ink:#1c2a21;--mu:#5d6b61;--ln:#d3dacf;--ac:#1f5a3a;--acfg:#fff;--gold:#f2c230;--red:#d6402f;--blue:#2f78c4;--blk:#22262a;--wht:#fff;--miss:#9aa49d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111813;--sf:#1a231c;--ink:#e6ede7;--mu:#97a69b;--ln:#2c382f;--ac:#5fbf8a;--acfg:#0d1a12;--wht:#e9eee9;--blk:#0b0d0f}}
+:root[data-theme="dark"]{--bg:#111813;--sf:#1a231c;--ink:#e6ede7;--mu:#97a69b;--ln:#2c382f;--ac:#5fbf8a;--acfg:#0d1a12;--wht:#e9eee9;--blk:#0b0d0f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+h1{font:700 26px/1.1 Georgia,"Times New Roman",serif;margin:6px 0 2px;letter-spacing:-.3px}
+h2{font:700 17px/1.2 Georgia,serif;margin:0 0 10px}
+.sub{color:var(--mu);font-size:14px;margin:0 0 12px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input[type=text],input[type=date],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:160px;font:13px/1.35 ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:10px;min-height:46px;padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.pri{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
+.dng{color:var(--red)}
+.seg{display:flex;gap:6px}.seg button{flex:1}
+.seg .on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}.row input{flex:1}
+.row .cat{width:52px;padding:0}
+.err{color:var(--red);font-size:14px;margin:8px 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}
+.chip{flex:0 0 auto;min-width:92px;text-align:left;padding:6px 10px;line-height:1.2}
+.chip small{display:block;color:var(--mu)}
+.chip.on{background:var(--ac);color:var(--acfg);border-color:var(--ac)}.chip.on small{color:var(--acfg);opacity:.85}
+.slots{display:flex;gap:6px;margin:6px 0}
+.slot{flex:1;height:54px;border-radius:50%;max-width:54px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;border:2px solid var(--ln);padding:0;min-height:0}
+.s9,.s10,.sX{background:var(--gold);color:#222;border-color:#c99a0a}
+.s7,.s8{background:var(--red);color:#fff;border-color:#a42c1e}
+.s5,.s6{background:var(--blue);color:#fff;border-color:#1f5a97}
+.s3,.s4{background:var(--blk);color:#fff;border-color:#000}
+.s1,.s2{background:var(--wht);color:#222;border-color:#888}
+.sM{background:var(--miss);color:#fff;border-color:#7b857e}
+.slot.sel{outline:4px solid var(--ac);outline-offset:2px}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.pad button{height:62px;font-size:22px;font-weight:800;border-width:2px}
+.ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 9px;text-align:center;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{color:var(--mu);font-weight:600;font-size:12px}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--sf)}
+td.c{cursor:pointer}td.cur{background:var(--gold);color:#222;font-weight:700}
+.fin{border-left:1px solid var(--ln);font-weight:700}
+.lead td{background:color-mix(in srgb,var(--gold) 22%,var(--sf))}
+.ban{background:var(--ac);color:var(--acfg);border-radius:12px;padding:12px;margin:10px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ban button{background:var(--acfg);color:var(--ac);border:0;font-weight:700}
+.tot{display:flex;gap:16px;color:var(--mu);font-size:14px}.tot b{color:var(--ink)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.item:last-child{border:0}.item span small{display:block;color:var(--mu)}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.mod>div{background:var(--sf);border-radius:14px;padding:16px;width:100%;max-width:440px;border:1px solid var(--ln)}
+.mod .seg{margin-top:12px}
+.tg{display:block;width:100%;max-width:340px;margin:8px auto;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.ab{display:inline-block;width:26px;height:26px;line-height:22px;border-radius:50%;border:2px solid;font-weight:800;font-size:12px;text-align:center}
+.tgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.tgs figure{margin:0;text-align:center;font-size:13px}
+@media print{body{background:#fff;color:#000}.np{display:none!important}.card,.tw{border-color:#999}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// ---------- State & storage ----------
+const KEY = 'recurve-scorebook.v1';
+const KEYS = ['X','10','9','8','7','6','5','4','3','2','1','M'];
+let DB = { current: null, history: [] };
+let view = 'home', viewing = null, sel = null, ask = null, panel = null, err = '', timer = null;
+const today = () => new Date().toISOString().slice(0, 10);
+let setup = { name: '', date: today(), dist: 70, ends: 6, apE: 6, archers: [{ name: '', cat: 'M' }] };
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d && typeof d === 'object') {
+      DB.current = d.current && Array.isArray(d.current.archers) && Array.isArray(d.current.scores) ? d.current : null;
+      DB.history = Array.isArray(d.history) ? d.history.filter(h => h && Array.isArray(h.archers) && Array.isArray(h.scores)) : [];
+    }
+  } catch (e) { DB = { current: null, history: [] }; }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { err = 'Storage is unavailable, so results won’t be saved.'; } }
+
+// ---------- Scoring helpers ----------
+const val = k => k === 'X' ? 10 : k === 'M' ? 0 : +k;
+const rk = k => k === 'X' ? 11 : val(k);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const endTot = (c, a, e) => (c.scores[a][e] || []).reduce((s, k) => s + val(k), 0);
+const all = (c, a) => c.scores[a].flat();
+const total = (c, a) => all(c, a).reduce((s, k) => s + val(k), 0);
+const tens = (c, a) => all(c, a).filter(k => k === 'X' || k === '10').length;
+const xs = (c, a) => all(c, a).filter(k => k === 'X').length;
+const cname = x => x === 'M' ? 'Male' : 'Female';
+// Arrow positions: c.pts[archer][end] = [{x,y,k}] in target units (face radius = 100)
+function pts(c, a, e) { if (!c.pts) c.pts = c.scores.map(s => s.map(() => [])); return c.pts[a][e]; }
+function dropPt(P, k) { for (let i = P.length - 1; i >= 0; i--) if (P[i].k === k) { P.splice(i, 1); return; } }
+function targetSvg(c, a, live) {
+  const R = [[100, '--wht'], [90, '--wht'], [80, '--blk'], [70, '--blk'], [60, '--blue'], [50, '--blue'], [40, '--red'], [30, '--red'], [20, '--gold'], [10, '--gold']];
+  let s = `<svg ${live ? 'id="tg" class="tg"' : 'style="width:100%;display:block"'} viewBox="-110 -110 220 220" role="img" aria-label="Target face">`;
+  R.forEach(([r, v]) => s += `<circle r="${r}" fill="var(${v})" stroke="var(--mu)" stroke-width=".5"/>`);
+  s += '<circle r="5" fill="none" stroke="#7a5d00" stroke-width=".5"/>';
+  c.scores[a].forEach((_, e) => pts(c, a, e).forEach(p => {
+    const cur = !live || e === c.e;
+    s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${live ? (cur ? 3.6 : 2.6) : 2.8}" fill="#111" stroke="#fff" stroke-width="1.1" opacity="${cur ? 1 : .4}"/>`;
+  }));
+  return s + '</svg>';
+}
+function detail(c) {
+  const ar = Array.from({ length: c.apE }, (_, i) => i + 1);
+  return `<h2 style="margin-top:18px">Arrow by arrow</h2>` + c.archers.map((x, a) => {
+    let run = 0;
+    const rows = Array.from({ length: c.ends }, (_, e) => {
+      const A = c.scores[a][e] || []; run += endTot(c, a, e);
+      return `<tr><td>E${e + 1}</td>${ar.map((_, i) => `<td>${A[i] ? `<span class="ab s${A[i]}">${A[i]}</span>` : '–'}</td>`).join('')}<td class="fin">${A.length ? endTot(c, a, e) : '–'}</td><td>${A.length ? run : '–'}</td></tr>`;
+    }).join('');
+    return `<p class="sub" style="margin:12px 0 6px"><b>${esc(x.name)}</b> (${cname(x.cat)}) · Total ${total(c, a)} · 10+X ${tens(c, a)} · X ${xs(c, a)}</p><div class="tw"><table><tr><th>End</th>${ar.map(i => `<th>${i}</th>`).join('')}<th class="fin">End</th><th>Run</th></tr>${rows}</table></div>`;
+  }).join('');
+}
+function groups(c) {
+  if (!c.archers.some((_, a) => c.scores[a].some((_, e) => pts(c, a, e).length))) return '';
+  return `<h2 style="margin-top:18px">Arrow positions</h2><div class="tgs">${c.archers.map((x, a) => `<figure>${targetSvg(c, a, false)}<figcaption>${esc(x.name)}</figcaption></figure>`).join('')}</div>`;
+}
+const isDone = c => c.archers.every((_, a) => c.scores[a].every(en => en.length === c.apE));
+
+function ranked(c, cat) {
+  const r = c.archers.map((x, i) => ({ i, x })).filter(o => o.x.cat === cat)
+    .map(o => ({ ...o, t: total(c, o.i), n: tens(c, o.i), xc: xs(c, o.i) }))
+    .sort((p, q) => q.t - p.t || q.n - p.n || q.xc - p.xc);
+  r.forEach((o, k) => { const p = r[k - 1]; o.rank = p && p.t === o.t && p.n === o.n && p.xc === o.xc ? p.rank : k + 1; });
+  return r;
+}
+function standings(c) {
+  return ['M', 'F'].map(cat => {
+    const r = ranked(c, cat); if (!r.length) return '';
+    const med = ['🥇', '🥈', '🥉'];
+    return `<h2 style="margin-top:14px">${cname(cat)}</h2><div class="tw"><table><tr><th>Archer</th><th>Total</th><th>10+X</th><th>X</th></tr>${r.map(o =>
+      `<tr class="${o.rank === 1 && o.t > 0 ? 'lead' : ''}"><td>${med[o.rank - 1] && o.t > 0 ? med[o.rank - 1] : o.rank + '.'} ${esc(o.x.name)}</td><td><b>${o.t}</b></td><td>${o.n}</td><td>${o.xc}</td></tr>`).join('')}</table></div>`;
+  }).join('');
+}
+function board(c, live) {
+  const head = Array.from({ length: c.ends }, (_, e) => `<th>E${e + 1}</th>`).join('');
+  const rows = c.archers.map((x, a) => {
+    const cells = Array.from({ length: c.ends }, (_, e) => {
+      const n = (c.scores[a][e] || []).length, cur = live && a === c.a && e === c.e;
+      return `<td class="${live ? 'c' : ''} ${cur ? 'cur' : ''}" ${live ? `data-a="jump" data-x="${a}" data-y="${e}"` : ''}>${n ? endTot(c, a, e) : '–'}</td>`;
+    }).join('');
+    return `<tr><td>${esc(x.name)}</td>${cells}<td class="fin">${total(c, a)}</td><td>${tens(c, a)}</td><td>${xs(c, a)}</td></tr>`;
+  }).join('');
+  return `<div class="tw"><table><tr><th>Archer</th>${head}<th class="fin">Total</th><th>10+X</th><th>X</th></tr>${rows}</table></div>`;
+}
+
+// ---------- Actions ----------
+function startComp() {
+  const names = setup.archers.map(a => a.name.trim());
+  err = '';
+  if (!names.length || names.some(n => !n)) err = 'Enter a name for every archer.';
+  else if (new Set(names.map(n => n.toLowerCase())).size !== names.length) err = 'Archer names must be different.';
+  if (err) return render();
+  const ends = Math.min(36, Math.max(1, parseInt(setup.ends) || 6));
+  const archers = setup.archers.map((a, i) => ({ name: names[i], cat: a.cat }));
+  DB.current = { id: Date.now().toString(36), name: setup.name.trim() || 'Recurve competition', date: setup.date || today(), dist: setup.dist, ends, apE: setup.apE, archers, scores: archers.map(() => Array.from({ length: ends }, () => [])), pts: archers.map(() => Array.from({ length: ends }, () => [])), e: 0, a: 0 };
+  save(); sel = null; view = 'score'; render();
+}
+function press(k, pt) {
+  const c = DB.current, arr = c.scores[c.a][c.e], P = pts(c, c.a, c.e); let editing = false;
+  if (sel !== null && sel < arr.length) { dropPt(P, arr[sel]); arr[sel] = k; if (pt) P.push({ ...pt, k }); sel = null; editing = true; }
+  else if (arr.length < c.apE) { arr.push(k); if (pt) P.push({ ...pt, k }); } else return;
+  arr.sort((p, q) => rk(q) - rk(p));
+  save(); render();
+  if (!editing && arr.length === c.apE) { clearTimeout(timer); const pos = c.a + ':' + c.e; timer = setTimeout(() => { if (DB.current && c.a + ':' + c.e === pos && !isDone(c)) { advance(); render(); } }, 500); }
+}
+function advance() { const c = DB.current; sel = null; if (c.a < c.archers.length - 1) c.a++; else if (c.e < c.ends - 1) { c.a = 0; c.e++; } save(); }
+function undo() {
+  const c = DB.current; clearTimeout(timer); sel = null;
+  if (!c.scores[c.a][c.e].length) { if (c.a > 0) c.a--; else if (c.e > 0) { c.e--; c.a = c.archers.length - 1; } }
+  const k = c.scores[c.a][c.e].pop(); if (k) dropPt(pts(c, c.a, c.e), k); save();
+}
+function finish() {
+  const c = DB.current; const snap = JSON.parse(JSON.stringify(c)); snap.finished = true;
+  DB.history = [snap, ...DB.history.filter(h => h.id !== snap.id)]; DB.current = null; save(); viewing = snap; view = 'results';
+}
+function csv(c) {
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const h = ['Rank', 'Category', 'Archer', ...Array.from({ length: c.ends }, (_, e) => 'End ' + (e + 1)), 'Total', '10s+Xs', 'Xs'];
+  const rows = ['M', 'F'].flatMap(cat => ranked(c, cat).map(o => [o.rank, cname(cat), o.x.name, ...Array.from({ length: c.ends }, (_, e) => (c.scores[o.i][e] || []).join(' ')), o.t, o.n, o.xc].map(q).join(',')));
+  return [`${q(c.name)},${q(c.date)},${q(c.dist + ' m Recurve')}`, h.map(q).join(','), ...rows].join('\n');
+}
+function doImport(text) {
+  try {
+    const d = JSON.parse(text); const list = d.history || (d.archers ? [d] : null);
+    if (!Array.isArray(list)) throw 0;
+    const ok = list.filter(h => h && Array.isArray(h.archers) && Array.isArray(h.scores));
+    if (!ok.length) throw 0;
+    const ids = new Set(DB.history.map(h => h.id));
+    DB.history = [...DB.history, ...ok.filter(h => !ids.has(h.id)).map(h => ({ ...h, finished: true }))]; save(); panel = null; err = '';
+  } catch (e) { panel.msg = 'That isn’t a valid backup. Paste the full JSON export.'; }
+}
+
+// ---------- Views ----------
+function home() {
+  const c = DB.current, s = setup;
+  const seg = (arr, cur, act) => `<div class="seg">${arr.map(v => `<button class="${cur === v ? 'on' : ''}" data-a="${act}" data-v="${v}">${v}${act === 'dist' ? ' m' : ''}</button>`).join('')}</div>`;
+  return `<h1>Recurve scorebook</h1><p class="sub">Scores save on this device and work offline.</p>
+${c ? `<div class="card"><h2>Unfinished competition</h2><div class="item"><span>${esc(c.name)}<small>${c.dist} m · ${c.archers.length} archers · End ${c.e + 1} of ${c.ends}</small></span><button class="pri" data-a="resume">Resume</button></div></div>` : ''}
+<div class="card"><h2>New competition</h2>
+<label>Competition name</label><input type="text" data-f="name" value="${esc(s.name)}" placeholder="Club championship">
+<label>Date</label><input type="date" data-f="date" value="${esc(s.date)}">
+<label>Bow</label><div class="seg"><button class="on" disabled>Recurve</button></div>
+<label>Distance</label>${seg([25, 30, 70], s.dist, 'dist')}
+<label>Number of ends (1 to 36)</label><input type="number" inputmode="numeric" min="1" max="36" data-f="ends" value="${esc(s.ends)}">
+<label>Arrows per end</label>${seg([3, 6], s.apE, 'apE')}
+<label>Archers (up to 10)</label>
+${s.archers.map((a, i) => `<div class="row"><input type="text" data-n="${i}" value="${esc(a.name)}" placeholder="Archer ${i + 1} name" maxlength="30"><button class="cat" data-a="cat" data-i="${i}" aria-label="Category">${a.cat === 'M' ? 'Male' : 'Female'}</button>${s.archers.length > 1 ? `<button class="cat dng" data-a="delA" data-i="${i}" aria-label="Remove archer">✕</button>` : ''}</div>`).join('')}
+${s.archers.length < 10 ? '<button data-a="addA" style="width:100%">Add archer</button>' : ''}
+${err ? `<div class="err">${esc(err)}</div>` : ''}
+<button class="pri" data-a="start" style="width:100%;margin-top:14px">Start scoring</button></div>
+<div class="card"><h2>History</h2>${DB.history.length ? DB.history.map(h => `<div class="item"><span>${esc(h.name)}<small>${esc(h.date)} · ${h.dist} m · ${h.archers.length} archers</small></span><span><button data-a="view" data-v="${esc(h.id)}">Open</button> <button class="dng" data-a="del" data-v="${esc(h.id)}" aria-label="Delete">✕</button></span></div>`).join('') : '<p class="sub">Finished competitions appear here.</p>'}
+<div class="seg" style="margin-top:10px"><button data-a="expAll">Export backup</button><button data-a="impOpen">Import backup</button></div></div>`;
+}
+function score() {
+  const c = DB.current, n = c.archers.length, arr = c.scores[c.a][c.e];
+  const chips = c.archers.map((x, a) => `<button class="chip ${a === c.a ? 'on' : ''}" data-a="pick" data-v="${a}">${esc(x.name)}<small>${x.cat === 'M' ? 'M' : 'F'} · ${total(c, a)}</small></button>`).join('');
+  const slots = Array.from({ length: c.apE }, (_, i) => { const k = arr[i]; return `<button class="slot ${k ? 's' + k : ''} ${sel === i ? 'sel' : ''}" data-a="selArrow" data-v="${i}" aria-label="Arrow ${i + 1}">${k || ''}</button>`; }).join('');
+  const pad = KEYS.map(k => `<button class="s${k}" data-a="press" data-v="${k}">${k}</button>`).join('');
+  return `<div class="bar np"><div><h1 style="font-size:21px">${esc(c.name)}</h1><p class="sub" style="margin:0">${c.dist} m · Recurve · ${n} archer${n > 1 ? 's' : ''}</p></div><button data-a="home">Home</button></div>
+<div class="card np"><div class="bar"><h2 style="margin:0">End ${c.e + 1} of ${c.ends}</h2><span class="sub" style="margin:0">${esc(c.archers[c.a].name)} (${cname(c.archers[c.a].cat)})</span></div>
+<div class="chips">${chips}</div>
+<div class="slots">${slots}</div>
+<div class="tot"><span>End <b>${endTot(c, c.a, c.e)}</b></span><span>Running <b>${total(c, c.a)}</b></span><span>10+X <b>${tens(c, c.a)}</b></span><span>X <b>${xs(c, c.a)}</b></span></div>
+${targetSvg(c, c.a, true)}<p class="sub" style="margin:0;text-align:center">Press the target and drag. A stick pointer shows above your finger; lift to place the arrow.</p><div class="pad">${pad}</div>
+<div class="ctl"><button data-a="undo">Undo</button><button data-a="prevE" ${c.e === 0 ? 'disabled' : ''}>◀ End</button><button data-a="nextE" ${c.e === c.ends - 1 ? 'disabled' : ''}>End ▶</button></div>
+<p class="sub" style="margin:10px 0 0">Tap an arrow, then a score, to correct it.</p></div>
+${isDone(c) ? '<div class="ban np"><span>All ends are scored.</span><button data-a="finish">See results</button></div>' : ''}
+<h2>Scoreboard</h2>${board(c, true)}${standings(c)}
+<button class="dng np" data-a="finishAsk" style="width:100%;margin-top:16px">Finish competition</button>`;
+}
+function results() {
+  const c = viewing;
+  return `<div class="bar"><div><h1>${esc(c.name)}</h1><p class="sub">${esc(c.date)} · ${c.dist} m · Recurve · ${c.ends} ends</p></div><button class="np" data-a="home">Home</button></div>
+<h2>Final standings</h2>${standings(c)}<h2 style="margin-top:18px">Scorecard</h2>${board(c, false)}${detail(c)}${groups(c)}
+<div class="seg np" style="margin-top:16px"><button data-a="csv">CSV</button><button data-a="expOne">JSON</button><button data-a="print">Print</button></div>`;
+}
+function modal() {
+  if (ask) return `<div class="mod"><div><p style="margin:0">${esc(ask.msg)}</p><div class="seg"><button data-a="no">Cancel</button><button class="pri" data-a="yes">Confirm</button></div></div></div>`;
+  if (panel) return `<div class="mod"><div><h2>${esc(panel.title)}</h2><textarea id="pt" ${panel.imp ? 'placeholder="Paste backup JSON here"' : 'readonly'}>${esc(panel.text || '')}</textarea>${panel.msg ? `<div class="err">${esc(panel.msg)}</div>` : ''}<div class="seg">${panel.imp ? '<button class="pri" data-a="doImp">Import</button>' : '<button class="pri" data-a="copy">Copy</button>'}<button data-a="close">Close</button></div></div></div>`;
+  return '';
+}
+function render() { document.getElementById('app').innerHTML = (view === 'home' ? home() : view === 'score' ? score() : results()) + modal(); }
+
+// ---------- Events ----------
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f) setup[t.dataset.f] = t.value;
+  if (t.dataset.n) setup.archers[+t.dataset.n].name = t.value;
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v, c = DB.current;
+  const go = {
+    dist: () => setup.dist = +v, apE: () => setup.apE = +v,
+    cat: () => { const o = setup.archers[+b.dataset.i]; o.cat = o.cat === 'M' ? 'F' : 'M'; },
+    addA: () => { if (setup.archers.length < 10) setup.archers.push({ name: '', cat: 'M' }); },
+    delA: () => setup.archers.splice(+b.dataset.i, 1),
+    start: () => { if (c) { ask = { msg: 'Starting a new competition discards your unfinished one. Continue?', fn: startComp }; } else startComp(); },
+    resume: () => { sel = null; view = 'score'; },
+    press: () => press(v), undo: () => undo(),
+    tgt: () => { const r = document.getElementById('tg').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 220 - 110, y = (e.clientY - r.top) / r.height * 220 - 110, d = Math.hypot(x, y); press(d > 100 ? 'M' : d <= 5 ? 'X' : String(11 - Math.ceil(d / 10)), { x, y }); },
+    selArrow: () => { sel = sel === +v ? null : +v; },
+    pick: () => { c.a = +v; sel = null; save(); },
+    jump: () => { c.a = +b.dataset.x; c.e = +b.dataset.y; sel = null; save(); },
+    prevE: () => { c.e--; sel = null; save(); }, nextE: () => { c.e++; sel = null; save(); },
+    home: () => { err = ''; view = 'home'; },
+    finish: () => finish(),
+    finishAsk: () => { ask = { msg: isDone(c) ? 'Finish and save this competition?' : 'Some ends have no scores yet. Finish anyway?', fn: finish }; },
+    view: () => { viewing = DB.history.find(h => h.id === v); view = 'results'; },
+    del: () => { ask = { msg: 'Delete this competition from history? This can’t be undone.', fn: () => { DB.history = DB.history.filter(h => h.id !== v); save(); } }; },
+    yes: () => { const f = ask.fn; ask = null; f(); }, no: () => ask = null,
+    csv: () => { panel = { title: 'CSV results', text: csv(viewing) }; },
+    expOne: () => { panel = { title: 'JSON backup', text: JSON.stringify({ history: [viewing] }) }; },
+    expAll: () => { panel = { title: 'JSON backup', text: JSON.stringify({ history: DB.history }) }; },
+    impOpen: () => { panel = { title: 'Import backup', imp: true, text: '' }; },
+    doImp: () => doImport(document.getElementById('pt').value),
+    close: () => panel = null,
+    copy: () => { const t = document.getElementById('pt'); t.select(); try { navigator.clipboard.writeText(t.value); panel.msg = 'Copied.'; } catch (x) { try { document.execCommand('copy'); panel.msg = 'Copied.'; } catch (y) { panel.msg = 'Select the text and copy it manually.'; } } },
+    print: () => { try { window.print(); } catch (x) { } }
+  };
+  if (go[a]) { go[a](); if (a !== 'press' && a !== 'print' && a !== 'tgt') render(); }
+});
+// Stick pointer: tip sits above the finger so it stays visible; lift to place the arrow
+let drag = null;
+const scoreAt = (x, y) => { const d = Math.hypot(x, y); return d > 100 ? 'M' : d <= 5 ? 'X' : String(11 - Math.ceil(d / 10)); };
+function ptrCalc(ev) {
+  const r = document.getElementById('tg').getBoundingClientRect(), k = 220 / r.width, cl = v => Math.max(-110, Math.min(110, v));
+  const fx = (ev.clientX - r.left) * k - 110, fy = (ev.clientY - r.top) * k - 110, off = ev.pointerType === 'mouse' ? 0 : 64 * k;
+  return { fx, fy, x: cl(fx), y: cl(fy - off) };
+}
+function drawPtr(p) {
+  const svg = document.getElementById('tg'); let g = document.getElementById('ptr');
+  if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'ptr'; g.setAttribute('pointer-events', 'none'); svg.appendChild(g); }
+  const L = (a, b, c, d, w, col) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const cross = (w, col) => L(p.x - 7, p.y, p.x + 7, p.y, w, col) + L(p.x, p.y - 7, p.x, p.y + 7, w, col);
+  g.innerHTML = L(p.fx, p.fy, p.x, p.y, 2.6, '#000') + L(p.fx, p.fy, p.x, p.y, 1.2, '#fff') + cross(2.6, '#000') + cross(1.2, '#fff') +
+    `<text x="-106" y="-94" font-size="17" font-weight="800" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${scoreAt(p.x, p.y)}</text>`;
+}
+document.addEventListener('pointerdown', ev => {
+  const t = ev.target.closest && ev.target.closest('#tg'); if (!t || ask || panel) return;
+  ev.preventDefault(); drag = ev.pointerId; try { t.setPointerCapture(ev.pointerId); } catch (x) { } drawPtr(ptrCalc(ev));
+});
+document.addEventListener('pointermove', ev => { if (drag === ev.pointerId && document.getElementById('tg')) drawPtr(ptrCalc(ev)); });
+document.addEventListener('pointerup', ev => {
+  if (drag !== ev.pointerId) return; drag = null;
+  if (!document.getElementById('tg')) return;
+  const p = ptrCalc(ev), g = document.getElementById('ptr'); if (g) g.remove();
+  press(scoreAt(p.x, p.y), { x: p.x, y: p.y });
+});
+document.addEventListener('pointercancel', ev => { if (drag === ev.pointerId) { drag = null; const g = document.getElementById('ptr'); if (g) g.remove(); } });
+load();
+if (DB.current) view = 'home';
+render();
+</script>
+</body>
+</html>

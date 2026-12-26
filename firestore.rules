@@ -1,0 +1,94 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCompetition(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.date is string && data.date.size() >= 1 && data.date.size() <= 20 &&
+             data.dist is int && data.dist >= 1 && data.dist <= 200 &&
+             data.ends is int && data.ends >= 1 && data.ends <= 36 &&
+             data.apE is int && data.apE in [3, 6] &&
+             data.archers is list && data.archers.size() >= 1 && data.archers.size() <= 10 &&
+             data.archers[0] is map &&
+             data.scoresMap is map && data.scoresMap.size() <= 10 &&
+             data.ptsMap is map && data.ptsMap.size() <= 10 &&
+             data.activeEnd is int && data.activeEnd >= 0 && data.activeEnd < data.ends &&
+             data.activeArcher is int && data.activeArcher >= 0 && data.activeArcher < data.archers.size() &&
+             data.status is string && data.status in ['active', 'finished'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/competitions/{competitionId} {
+      allow get: if isOwner(userId) && isValidId(competitionId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(competitionId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'date', 'dist', 'ends', 'apE',
+                         'archers', 'scoresMap', 'ptsMap', 'activeEnd',
+                         'activeArcher', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'date', 'dist', 'ends', 'apE',
+                         'archers', 'scoresMap', 'ptsMap', 'activeEnd',
+                         'activeArcher', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCompetition(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(competitionId) &&
+                       isValidCompetition(incoming(), userId) &&
+                       existing().status == 'active' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Score entry / end navigation on active competition
+                         (
+                           incoming().status == 'active' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'scoresMap', 'ptsMap', 'activeEnd', 'activeArcher', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action: Finish competition (terminal state transition)
+                         (
+                           incoming().status == 'finished' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'scoresMap', 'ptsMap', 'activeEnd', 'activeArcher', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(competitionId);
+    }
+  }
+}
